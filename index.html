@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSA Quiz</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="styles.css" />
+  <script>
+    const savedTheme = localStorage.getItem("theme") || "light";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentQuiz = urlParams.get("quiz") || "template";
+    document.write('<script src="questions.js"><\/script>');
+    document.write(
+      `<script src="data/${currentQuiz}/questions.js"><\/script>`,
+    );
+  </script>
+</head>
+
+<body>
+  <header>
+    <h1>Quiz Template</h1>
+    <div class="header-controls">
+      <select id="quiz-select" onchange="location.href='?quiz='+this.value">
+        <option value="template">Template Quiz</option>
+        <option value="alerts">Alerts Demo</option>
+      </select>
+      <button id="settings-toggle" aria-label="Settings" style="margin-left: 0.5rem;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z">
+          </path>
+        </svg>
+      </button>
+      <button id="theme-toggle" aria-label="Toggle theme">
+        <svg class="icon-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <circle cx="12" cy="12" r="5" />
+          <path
+            d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+        </svg>
+        <svg class="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="topic-selector">
+    <label for="topic-select">Topic:</label>
+    <select id="topic-select">
+      <option value="all">All Questions</option>
+    </select>
+  </div>
+
+  <main id="quiz-container"></main>
+  <div class="page-indicator"><span id="page-info">Loading...</span></div>
+
+  <div id="settings-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Settings</h2>
+        <span class="close-modal">&times;</span>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-group">
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Shuffle Questions</div>
+              <span class="setting-desc">Randomize the order of questions</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="shuffle-check" checked>
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Font Size</div>
+              <span class="setting-desc">Adjust text size (<span id="font-size-val">16</span>px)</span>
+            </div>
+            <div class="range-container" style="width: 50%;">
+              <span style="font-size: 0.8rem">A</span>
+              <input type="range" id="font-size-range" min="14" max="24" value="16">
+              <span style="font-size: 1.2rem">A</span>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Font Family</div>
+              <span class="setting-desc">Choose application font</span>
+            </div>
+            <select id="font-select" style="width: auto;">
+              <option value="system-ui, -apple-system, sans-serif">Sans Serif</option>
+              <option value="'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Segoe UI</option>
+              <option value="'Courier New', Courier, monospace">Monospace</option>
+              <option value="'Georgia', serif">Serif</option>
+            </select>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Strict Selection</div>
+              <span class="setting-desc">Limit choices to number of correct answers</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="limit-select-check">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Primary Color</div>
+              <span class="setting-desc">Choose theme accent color</span>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+              <div class="color-presets">
+                <div class="color-dot" style="background: #2563eb;" onclick="updateColor('#2563eb')"></div>
+                <div class="color-dot" style="background: #dc2626;" onclick="updateColor('#dc2626')"></div>
+                <div class="color-dot" style="background: #16a34a;" onclick="updateColor('#16a34a')"></div>
+                <div class="color-dot" style="background: #7c3aed;" onclick="updateColor('#7c3aed')"></div>
+                <div class="color-dot" style="background: #ea580c;" onclick="updateColor('#ea580c')"></div>
+              </div>
+              <div class="color-picker-wrapper">
+                <input type="color" id="primary-color-picker" value="#2563eb">
+              </div>
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Success Color</div>
+              <span class="setting-desc">Color for correct answers</span>
+            </div>
+            <div class="color-picker-wrapper">
+              <input type="color" id="success-color-picker" value="#16a34a">
+            </div>
+          </div>
+
+          <div class="setting-item">
+            <div>
+              <div class="setting-label">Error Color</div>
+              <span class="setting-desc">Color for incorrect answers</span>
+            </div>
+            <div class="color-picker-wrapper">
+              <input type="color" id="error-color-picker" value="#dc2626">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button id="save-settings" class="primary-btn">Save Changes</button>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"
+    crossorigin="anonymous"></script>
+  <script src="app.js"></script>
+  <script>
+    document.getElementById("quiz-select").value = currentQuiz;
+    const toggle = document.getElementById("theme-toggle");
+    window.updateThemeIcons = (t) => {
+
+      const isDark = t === "dark";
+
+      toggle.querySelector(".icon-sun").style.display = isDark ? "none" : "block";
+      toggle.querySelector(".icon-moon").style.display = isDark ? "block" : "none";
+    };
+    window.updateThemeIcons(savedTheme);
+    toggle.onclick = () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      let next = current === "light" ? "dark" : "light";
+
+      if (typeof settings !== "undefined") {
+        settings.theme = next;
+        localStorage.setItem("quizSettings", JSON.stringify(settings));
+        localStorage.setItem("theme", next);
+        applySettings();
+      } else {
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("theme", next);
+        window.updateThemeIcons(next);
+      }
+    };
+  </script>
+</body>
+
+</html>

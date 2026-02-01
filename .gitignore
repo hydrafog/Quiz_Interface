@@ -1,0 +1,29 @@
+# Environment
+.envrc
+.direnv/
+
+# Dependencies
+node_modules/
+package-lock.json
+
+# System
+.DS_Store
+Thumbs.db
+
+# Temporary
+*.log
+
+# Compiled assets (generated from SCSS)
+styles.css.map
+.sass-cache/
+
+# Development scripts (not needed for end users)
+capture_screenshots.js
+package.json
+
+# Nix
+flake.lock
+
+# Analysis scripts
+analyze_quiz.js
+analyze_quiz.py
